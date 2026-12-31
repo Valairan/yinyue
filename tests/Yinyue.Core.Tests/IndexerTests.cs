@@ -63,7 +63,7 @@ public static class IndexerTests
             var client = new JellyfinApiClient(new SilentAudioPlayer().SupportedContainers);
             client.RestoreSession("http://jellyfin.example", "not-a-real-token", "user");
 
-            // The URL carries the api_key. Assert on it; never print it.
+            // The URL carries the token. Assert on it; never print it.
             string url = client.GetAudioStreamUrl("item");
             Check.That("direct-play list is the engine's", url.Contains("&container=mp3,wav&"));
             Check.That("everything else transcodes to mp3", url.Contains("&transcodingContainer=mp3"));
@@ -72,6 +72,24 @@ public static class IndexerTests
             none.RestoreSession("http://jellyfin.example", "not-a-real-token", "user");
             Check.That("an empty list still builds a URL, and the server transcodes everything",
                 none.GetAudioStreamUrl("item").Contains("&container=&"));
+        });
+
+        Check.Group("the stream URL's token is accepted by Jellyfin 12 and never logged", () =>
+        {
+            var client = new JellyfinApiClient(new[] { "mp3" });
+            client.RestoreSession("http://jellyfin.example", "not-a-real-token", "user");
+            string url = client.GetAudioStreamUrl("item");
+
+            // Jellyfin 12 ignores the legacy api_key spelling by default; ApiKey works on
+            // every server since 10.8.
+            Check.That("token goes in ApiKey", url.Contains("&ApiKey=not-a-real-token&"));
+            Check.That("the legacy parameter is gone", !url.Contains("api_key="));
+
+            string redacted = JellyfinApiClient.Redact(url);
+            Check.That("redaction removes the token", !redacted.Contains("not-a-real-token"));
+            Check.That("and keeps the rest", redacted.Contains("&ApiKey=***&container=mp3&"));
+            Check.Equal("a trailing legacy token is redacted too", "http://x/?api_key=***",
+                JellyfinApiClient.Redact("http://x/?api_key=secret"));
         });
     }
 }

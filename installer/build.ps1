@@ -5,8 +5,8 @@
 .DESCRIPTION
     Run from anywhere; paths are resolved against this script.
 
-        .\installer\build.ps1                 # builds installer\out\Yinyue-0.2.0.msi
-        .\installer\build.ps1 -Version 0.2.0
+        .\installer\build.ps1                 # builds installer\out\Yinyue-0.2.1.msi
+        .\installer\build.ps1 -Version 0.2.1
 
     Needs the WiX command-line tool, pinned to v5:
 
@@ -19,7 +19,7 @@
 #>
 [CmdletBinding()]
 param(
-    [string] $Version = "0.2.0",
+    [string] $Version = "0.2.1",
     [string] $Configuration = "Release"
 )
 

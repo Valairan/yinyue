@@ -4,6 +4,7 @@ using System.Net;
 using System.Net.Http;
 using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using Yinyue.Models;
@@ -388,7 +389,7 @@ namespace Yinyue.Services
             var url = new StringBuilder($"{_baseUrl}/Audio/{itemId}/universal")
                 .Append($"?userId={Uri.EscapeDataString(_userId ?? string.Empty)}")
                 .Append($"&deviceId={Uri.EscapeDataString(DeviceId ?? "Yinyue")}")
-                .Append($"&api_key={Uri.EscapeDataString(_accessToken!)}")
+                .Append($"&ApiKey={Uri.EscapeDataString(_accessToken!)}")
                 .Append($"&container={_containers}")
                 .Append("&transcodingContainer=mp3")
                 .Append("&audioCodec=mp3")
@@ -430,18 +431,14 @@ namespace Yinyue.Services
 
         /// <summary>
         /// Strips the token from a URL before it goes anywhere a human or a log can see it.
-        /// Stream URLs must carry api_key in the query because WinRT MediaSource offers no
-        /// clean way to attach headers.
+        /// Stream URLs must carry the token in the query because WinRT MediaSource offers no
+        /// clean way to attach headers. The parameter is ApiKey: api_key is the legacy
+        /// spelling, which Jellyfin 12 rejects by default. Both are redacted.
         /// </summary>
         public static string Redact(string url)
         {
-            int index = url.IndexOf("api_key=", StringComparison.OrdinalIgnoreCase);
-            if (index < 0) return url;
-
-            int end = url.IndexOf('&', index);
-            return end < 0
-                ? url[..index] + "api_key=***"
-                : url[..index] + "api_key=***" + url[end..];
+            return Regex.Replace(url, "(api_?key=)[^&]*", "$1***",
+                RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
         }
 
         #endregion

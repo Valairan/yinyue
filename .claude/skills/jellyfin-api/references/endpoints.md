@@ -54,7 +54,7 @@ decisions), `PrimaryImageAspectRatio`, `Genres`, `Path`, `CanDownload`, `UserDat
 | GET | `/Audio/{id}/stream?static=true` | Forced direct play, original bytes. |
 | GET | `/Audio/{id}/stream.{container}` | Forced transcode to `container`. What the code does now. |
 
-`universal` parameters: `UserId`, `DeviceId`, `api_key`, `MaxStreamingBitrate`,
+`universal` parameters: `UserId`, `DeviceId`, `ApiKey`, `MaxStreamingBitrate`,
 `Container` (comma-separated list the client supports), `TranscodingContainer`,
 `AudioCodec`, `EnableRemoteMedia=true`.
 

@@ -4,7 +4,7 @@
 #
 #     ./installer/build-mac.sh                 # both: -arm64.dmg and -x64.dmg
 #     ./installer/build-mac.sh 0.3.0
-#     ./installer/build-mac.sh 0.2.0 universal  # one bundle carrying both architectures
+#     ./installer/build-mac.sh 0.2.1 universal  # one bundle carrying both architectures
 #
 # Per architecture by default. A universal bundle is one download that runs everywhere, and
 # it is the sum of both: 85 MB against 43 each. Since almost nobody needs both slices on one
@@ -29,7 +29,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-VERSION="${1:-0.2.0}"
+VERSION="${1:-0.2.1}"
 FLAVOUR="${2:-separate}"          # separate | universal
 CONFIG="${CONFIGURATION:-Release}"
 DOTNET="${DOTNET:-$HOME/.dotnet/dotnet}"

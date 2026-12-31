@@ -74,12 +74,15 @@ Read `MediaSources[0].Container` and `SupportsDirectPlay` (request them via
 `Fields=MediaSources`) if you want to make the decision client-side and show the user which
 mode is active.
 
-### The api_key query parameter
+### The ApiKey query parameter
 
-Stream URLs carry `api_key=<token>` in the query string because WinRT `MediaSource.CreateFromUri`
+Stream URLs carry `ApiKey=<token>` in the query string because WinRT `MediaSource.CreateFromUri`
 gives no clean way to attach headers. That is the accepted Jellyfin pattern, but it means
 the token can land in server access logs and anywhere the URL is logged. Never write a
-constructed stream URL to a log or error message without redacting `api_key`.
+constructed stream URL to a log or error message without passing it through `JellyfinApiClient.Redact`.
+
+Use `ApiKey`, not `api_key`. The latter is legacy authorization, which Jellyfin 12.0 disables by
+default, including on upgraded servers; `ApiKey` is accepted from 10.8 onwards.
 
 ## Search
 
